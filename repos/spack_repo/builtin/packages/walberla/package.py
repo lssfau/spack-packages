@@ -26,27 +26,19 @@ class Walberla(CMakePackage):
     version("master", branch="master")
     version("master-d2cdf39", commit="d2cdf39df3890231a6ea0a63bc44af0bb7253d7e")
 
-    variant("codegen", default=False, description="Build with legacy generation tools")
-    variant("v8", default=False, description="Build with experimental v8 backend")
-    variant("sweepgen", default=False, description="Build with sweepgen generation tool")
+    variant("mpi", default=True, description="Build with MPI")
+    variant("openmp", default=False, description="Build with OpenMP")
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     depends_on("cmake@4.2:", type="build")
-    depends_on("mpi@3.1:", type="build")
-    depends_on("backtrace", type="build")
-    depends_on("threads", type="build")
 
-    depends_on("python@3.12:", when="+python")
-    depends_on("pybind11@2.13", when="+python")
-    depends_on("cuda@12.8:", type="build")
-    depends_on("hip@6.1:", type="build")
-    depends_on("omp", type="build")
-    depends_on("openmesh@11.0:", type="build")
+    # Projects that use the installed waLBerla call find_package(MPI) again,
+    # so MPI is a link dependency.
+    depends_on("mpi@3.1:", when="+mpi")
 
     def cmake_args(self):
         return [
-            self.define_from_variant("BUILD_CODEGEN", "codegen"),
-            self.define("BUILD_APPS", False),
-            self.define("OPENMESH_DOCS", False),
+            self.define_from_variant("WALBERLA_BUILD_WITH_MPI", "mpi"),
+            self.define_from_variant("WALBERLA_BUILD_WITH_OPENMP", "openmp"),
         ]
