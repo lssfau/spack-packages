@@ -22,7 +22,9 @@ class Walberla(CMakePackage):
 
     license("GPL-3.0-or-later")
 
-    version("7.5.0", sha256="")  # TODO
+    # TODO: replace the pinned commit with version("7.5", sha256="...") when the v7.5 tag exists.
+    version("master", branch="master")
+    version("master-d2cdf39", commit="d2cdf39df3890231a6ea0a63bc44af0bb7253d7e")
 
     variant("codegen", default=False, description="Build with legacy generation tools")
     variant("v8", default=False, description="Build with experimental v8 backend")
@@ -41,12 +43,6 @@ class Walberla(CMakePackage):
     depends_on("hip@6.1:", type="build")
     depends_on("omp", type="build")
     depends_on("openmesh@11.0:", type="build")
-
-    def url_for_version(self, version):
-        return (
-            "https://gitos.rrze.fau.de/cs10/walberla/walberla/-/archive/"
-            f"v{version.up_to(2)}/walberla-v{version.up_to(2)}.tar.gz"
-        )
 
     def cmake_args(self):
         return [
