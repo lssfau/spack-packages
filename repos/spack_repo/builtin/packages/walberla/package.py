@@ -37,8 +37,38 @@ class Walberla(CMakePackage):
     # so MPI is a link dependency.
     depends_on("mpi@3.1:", when="+mpi")
 
+    # Minimum compiler versions, from cmake/CompilerOptions.cmake in waLBerla
+    conflicts("%cxx=gcc@:12", msg="waLBerla needs GCC 13 or newer")
+    conflicts("%cxx=llvm@:18", msg="waLBerla needs Clang 19 or newer")
+    conflicts("%cxx=intel-oneapi-compilers@:2023", msg="waLBerla needs oneAPI 2024 or newer")
+
     def cmake_args(self):
-        return [
+        args = [
+            # Spack supplies all dependencies. FetchContent must not download them.
+            self.define("WALBERLA_USE_FETCHCONTENT", False),
             self.define_from_variant("WALBERLA_BUILD_WITH_MPI", "mpi"),
             self.define_from_variant("WALBERLA_BUILD_WITH_OPENMP", "openmp"),
+            self.define("WALBERLA_BUILD_TESTS", self.run_tests),
+            self.define("WALBERLA_BUILD_TOOLS", False),
+            self.define("WALBERLA_BUILD_TUTORIALS", False),
+            self.define("WALBERLA_BUILD_EXAMPLES", False),
+            # The documentation build downloads files.
+            self.define("WALBERLA_BUILD_DOC", False),
+            # Spack sets the flags for the target CPU.
+            self.define("WALBERLA_OPTIMIZE_FOR_LOCALHOST", False),
         ]
+        # This package does not support these features yet.
+        # Turn them off, so that the build does not depend on the defaults.
+        for option in [
+            "WALBERLA_BUILD_WITH_CUDA",
+            "WALBERLA_BUILD_WITH_HIP",
+            "WALBERLA_BUILD_WITH_CODEGEN",
+            "WALBERLA_BUILD_WITH_PYTHON",
+            "WALBERLA_BUILD_WITH_OPENMESH",
+            "WALBERLA_BUILD_WITH_METIS",
+            "WALBERLA_BUILD_WITH_PARMETIS",
+            "WALBERLA_ENABLE_V8CORE",
+            "WALBERLA_ENABLE_SWEEPGEN",
+        ]:
+            args.append(self.define(option, False))
+        return args
